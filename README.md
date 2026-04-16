@@ -50,95 +50,236 @@ As you write or edit in any CMS or document editor, a floating sidebar identifie
 
 ---
 
-## Prerequisites
+## Before You Start — What You'll Need
 
-- **Python 3.10+** — [python.org/downloads](https://www.python.org/downloads/)
-- **Google Chrome** (or any Chromium browser)
-- **A Gemini API key** — free at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-- A website with a working `sitemap.xml` (most WordPress/HubSpot/Webflow sites have one at `/sitemap.xml`)
+- **Google Chrome** browser — [download here](https://www.google.com/chrome/) if you don't have it
+- **A free Gemini API key** — takes 30 seconds at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
+- **Python 3.10 or newer** — the programming language that runs the backend server (free, see install steps below)
+- **Git** — for downloading the project (free, see install steps below)
+- A website with a `sitemap.xml` — most WordPress, HubSpot, Webflow, and Squarespace sites have one automatically at `yoursite.com/sitemap.xml`
 
 ---
 
-## Setup
+## Step 0 — Install Python and Git (first-timers only)
 
-### 1. Clone the repo
+> Already have Python 3.10+ and Git? Skip to [Step 1](#step-1--get-a-gemini-api-key).
+
+### On Mac
+
+Open **Terminal** (press `Cmd + Space`, type "Terminal", press Enter).
+
+**Install Homebrew** (a Mac package manager — makes everything else easy):
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+Follow the prompts. It will ask for your Mac password.
+
+**Install Python and Git:**
+```bash
+brew install python git
+```
+
+**Verify it worked:**
+```bash
+python3 --version   # should show Python 3.10 or higher
+git --version       # should show git version 2.x
+```
+
+---
+
+### On Windows
+
+Open **PowerShell** as Administrator (search "PowerShell" in Start → right-click → "Run as administrator").
+
+**Install Python:**
+1. Go to [python.org/downloads](https://www.python.org/downloads/)
+2. Click the big yellow **Download Python** button
+3. Run the installer — **check the box that says "Add Python to PATH"** before clicking Install
+4. Click "Install Now"
+
+**Install Git:**
+1. Go to [git-scm.com/download/win](https://git-scm.com/download/win)
+2. Download and run the installer
+3. Click "Next" through all the defaults — the defaults are fine
+
+**Verify in a new PowerShell window:**
+```powershell
+python --version    # should show Python 3.10 or higher
+git --version       # should show git version 2.x
+```
+
+---
+
+## Step 1 — Get a Gemini API Key
+
+1. Go to [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) (sign in with any Google account)
+2. Click **Create API key**
+3. Copy the key — it looks like `AIzaSy...` — and save it somewhere temporarily (Notes app, etc.)
+
+This key is **free**. You don't need to enter a credit card.
+
+---
+
+## Step 2 — Download the Project
+
+Open Terminal (Mac) or PowerShell (Windows) and run:
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/link-opportunities.git
 cd link-opportunities
 ```
 
-### 2. Set up the Python backend
+This creates a `link-opportunities` folder on your computer with all the project files.
+
+> **No git?** You can also click the green **Code** button on GitHub → **Download ZIP**, then unzip it.
+
+---
+
+## Step 3 — Set Up the Backend Server
+
+The backend is a small Python server that runs locally on your computer. It does the heavy lifting: crawling your site, generating embeddings, and answering the extension's queries.
+
+### Mac
 
 ```bash
 cd backend
 
-# Create and activate a virtual environment (recommended)
+# Create an isolated Python environment (keeps this project's packages separate)
 python3 -m venv venv
-source venv/bin/activate        # Mac/Linux
-# venv\Scripts\activate         # Windows
+source venv/bin/activate
 
-# Install dependencies
+# You'll see (venv) appear at the start of your terminal line — that's correct
+
+# Install the required packages
 pip install -r requirements.txt
 
-# Create your .env file
+# Create your config file from the template
 cp .env.example .env
 ```
 
-Open `.env` and paste your Gemini API key:
+### Windows (PowerShell)
 
-```
-GEMINI_API_KEY=your_key_here
+```powershell
+cd backend
+
+# Create an isolated Python environment
+python -m venv venv
+venv\Scripts\activate
+
+# You'll see (venv) appear at the start of your terminal line — that's correct
+
+# Install the required packages
+pip install -r requirements.txt
+
+# Create your config file from the template
+copy .env.example .env
 ```
 
-### 3. Start the server
+---
+
+## Step 4 — Add Your API Key
+
+Open the `.env` file that was just created inside the `backend/` folder. You can open it with any text editor (Notepad on Windows, TextEdit on Mac, or VS Code).
+
+It will look like this:
+```
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+Replace `your_gemini_api_key_here` with the key you copied in Step 1:
+```
+GEMINI_API_KEY=AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz1234567
+```
+
+Save the file.
+
+> **Important:** Never share this file or commit it to GitHub. It's already listed in `.gitignore` so git will automatically ignore it.
+
+---
+
+## Step 5 — Start the Server
+
+Make sure you're inside the `backend/` folder with your virtual environment active (you should see `(venv)` at the start of the line).
 
 ```bash
 python server.py
 ```
 
+**On Windows, if `python` doesn't work, try:**
+```powershell
+python3 server.py
+```
+
 You should see:
 ```
 🔗 Link Opportunities server starting on http://127.0.0.1:8000
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 ```
 
-**Keep this terminal open while using the extension.**
+**Leave this terminal window open the entire time you use the extension.** The server needs to stay running in the background. If you close it, the extension will show "Backend offline."
 
-### 4. Load the Chrome extension
-
-1. Open Chrome → go to `chrome://extensions`
-2. Enable **Developer mode** (toggle, top-right)
-3. Click **Load unpacked**
-4. Select the `extension/` folder from this repo
-5. The orange link icon appears in your toolbar
-
-### 5. Index your site
-
-1. Click the extension icon in the toolbar
-2. Enter your site URL (e.g. `https://yoursite.com`)
-3. Click **Index My Site**
-4. Watch the terminal — each page logs as it's indexed
-5. A 100-page site takes ~2–3 minutes on the free Gemini tier
-
-> The index is saved locally to `backend/site_index.json`. You only need to re-index when you publish new content.
+> **Every time you want to use the extension**, you need to start the server first:
+> ```bash
+> cd link-opportunities/backend
+> source venv/bin/activate   # Mac  (or: venv\Scripts\activate on Windows)
+> python server.py
+> ```
 
 ---
 
-## Usage
+## Step 6 — Install the Chrome Extension
 
-1. Start the server: `python server.py`
-2. Open any page in your CMS or Google Docs
-3. Start writing or paste in existing content
-4. After a brief pause, a **Link Suggestions** sidebar appears (bottom-right)
-5. Each card shows:
-   - **Page title + match score** (color-coded: orange = strong, blue = good)
-   - **On-page anchor** — the exact phrase in *your current document* to turn into the link
-   - **Copy Markdown** / **Copy HTML** buttons — paste directly into your editor
-6. Click **🗺** in the sidebar header to open the **embedding visualization map**
+1. Open **Google Chrome**
+2. Type `chrome://extensions` in the address bar and press Enter
+3. Turn on **Developer mode** using the toggle in the **top-right corner** of that page
+4. Click the **"Load unpacked"** button that appears
+5. In the file picker that opens, navigate to your `link-opportunities` folder and select the **`extension`** subfolder (not the whole project — just the `extension` folder inside it)
+6. Click **Select** / **Open**
+
+The extension is now installed. You'll see an orange link icon appear in your Chrome toolbar (you may need to click the puzzle piece icon to pin it).
+
+> **The extension only runs locally** — it's not published to the Chrome Web Store. It communicates with your local server, so your content never leaves your computer.
+
+---
+
+## Step 7 — Index Your Site
+
+This is the one-time setup that crawls your site and builds the semantic index.
+
+1. Make sure your server is running (Step 5)
+2. Click the orange extension icon in your Chrome toolbar
+3. Type your website URL in the field (e.g. `https://yoursite.com`)
+4. Click **Index My Site**
+5. Switch to your terminal — you'll see each page being processed:
+   ```
+   [1/47] https://yoursite.com/blog/post-one ... ✓ [Page Title] [+meta] [4 chunks]
+   [2/47] https://yoursite.com/blog/post-two ... ✓ [Page Title] [+meta] [6 chunks]
+   ```
+6. When it finishes, go back to the popup and click **Check Index Status** to confirm
+
+**How long does indexing take?**
+- 50 pages → ~1–2 minutes
+- 200 pages → ~4–6 minutes
+- 500+ pages → 10–15 minutes
+
+You only need to do this once. Re-run it when you publish new content.
+
+---
+
+## Using the Extension
+
+1. Start your server (`python server.py` in the backend folder)
+2. Open Google Docs, WordPress, HubSpot, Notion, or any browser-based editor
+3. Start writing or paste existing content
+4. After a short pause in typing, a **Link Suggestions** sidebar appears in the bottom-right
+5. Each suggestion card shows:
+   - The **page title** and **match score**
+   - The **exact phrase in your document** to turn into an anchor link
+   - **Copy Markdown** and **Copy HTML** buttons
+6. Click a copy button, then paste it into your editor
 
 **Sidebar controls:**
-- `−` Minimize · `×` Close · `↻` Refresh suggestions
-- `🗺` Open embedding map (requires server running)
+- `−` Minimize · `×` Close · `↻` Refresh · `🗺` Open embedding map
 
 ---
 
@@ -156,24 +297,56 @@ The map opens in a new tab and shows all your indexed pages as a 2D PCA projecti
 
 ## Re-indexing
 
-Run whenever you publish new content:
+Run whenever you publish new content. The indexer skips pages it's already seen, so it only processes new or changed pages.
 
-**Via the popup:** Click the extension icon → "Index My Site" again (skips already-indexed pages).
+**Easiest — via the popup:** Click the extension icon → "Index My Site" again.
 
 **Via terminal:**
 ```bash
+# Mac/Linux
 cd backend
+source venv/bin/activate
+python server.py   # must be running, then in a second terminal:
 python indexer.py https://yoursite.com
 
-# Or with a custom sitemap URL:
-python indexer.py https://yoursite.com https://yoursite.com/sitemap_index.xml
+# Windows
+cd backend
+venv\Scripts\activate
+python indexer.py https://yoursite.com
 ```
 
-**Full reset:**
+**Full reset (wipe and re-index everything):**
 ```bash
+# Mac/Linux
 rm backend/site_index.json
 python indexer.py https://yoursite.com
+
+# Windows
+del backend\site_index.json
+python indexer.py https://yoursite.com
 ```
+
+---
+
+## Every Time You Come Back
+
+The extension stays installed in Chrome permanently. The only thing you need to do each session is **start the server**:
+
+**Mac:**
+```bash
+cd ~/link-opportunities/backend
+source venv/bin/activate
+python server.py
+```
+
+**Windows (PowerShell):**
+```powershell
+cd ~\link-opportunities\backend
+venv\Scripts\activate
+python server.py
+```
+
+Then open Chrome, go to your editor, and start writing. That's it.
 
 ---
 
@@ -206,19 +379,43 @@ link-opportunities/
 
 | Problem | Fix |
 |---|---|
-| Sidebar doesn't appear | Confirm `python server.py` is running and the terminal shows no errors |
-| "Backend offline" in sidebar | Server crashed or wasn't started — restart it |
-| All pages show ~63% match | Your site may need a full re-index; the centered similarity fix requires chunks. Delete `site_index.json` and re-index. |
-| `⚡ Quota limit` message | Free Gemini tier hit (20 LLM anchor calls/day). Basic suggestions still work — just the LLM anchor upgrade is paused. Resets at midnight Pacific. |
-| HTTP 500 in terminal | Usually a transient Gemini 503. The server has exponential backoff — wait a moment and try again. |
-| Embedding map shows spinner | Confirm server is running at `http://127.0.0.1:8000` and you've indexed at least one page. |
-| Extension not updating after code changes | Go to `chrome://extensions` → click the reload ↻ icon on the extension |
+| **Sidebar never appears** | The server isn't running. Open a terminal, `cd` into `backend/`, activate the venv, and run `python server.py` |
+| **"Backend offline" message** | Server stopped (maybe the terminal was closed). Restart it with `python server.py` |
+| **`python` not found on Mac** | Use `python3` instead of `python` in all commands |
+| **`pip install` fails** | Make sure your venv is activated — you should see `(venv)` at the start of your terminal line. If not, run `source venv/bin/activate` (Mac) or `venv\Scripts\activate` (Windows) |
+| **`venv\Scripts\activate` fails on Windows** | Run this first in PowerShell: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` |
+| **Extension not loading ("Load unpacked" grayed out)** | Make sure Developer mode is toggled ON at `chrome://extensions` |
+| **Selected wrong folder for extension** | Go to `chrome://extensions`, remove the broken one, click "Load unpacked" again, and select the `extension/` subfolder — not the root project folder |
+| **No suggestions showing after indexing** | Open the popup → "Check Index Status". If count is 0, the indexer may have been blocked by your site — check the terminal for errors |
+| **All pages show ~63% match** | Delete `backend/site_index.json` and re-index — the old index was built without chunk embeddings |
+| **`⚡ Quota limit` message** | Free Gemini tier: 20 LLM anchor calls/day. Basic suggestions still work. Resets at midnight Pacific time |
+| **HTTP 500 errors in terminal** | Usually a temporary Gemini outage. Wait 30 seconds and try again — the server retries automatically |
+| **Embedding map just spins** | Server must be running AND at least one page must be indexed. Check `http://127.0.0.1:8000/status` in your browser |
+| **Made code changes but nothing changed** | Go to `chrome://extensions` → click the reload ↻ icon on the extension, then refresh the page you're editing |
+| **Port 8000 already in use** | Another process is using port 8000. Run `lsof -i :8000` (Mac) or `netstat -ano | findstr :8000` (Windows) to find it, then kill it |
 
 ---
 
 ## Customizing with Claude Code
 
-This project was built with [Claude Code](https://claude.ai/code) and is designed to be extended the same way. Here's how to make it your own:
+This project was built with [Claude Code](https://claude.ai/code) and is designed to be extended the same way — you describe what you want in plain English and Claude Code writes the changes directly into the files.
+
+### Install Node.js (required for Claude Code)
+
+Claude Code is installed via `npm`, which comes with Node.js.
+
+**Mac:**
+```bash
+brew install node
+```
+
+**Windows:** Download and run the installer from [nodejs.org](https://nodejs.org) (choose the LTS version).
+
+**Verify:**
+```bash
+node --version   # should show v18 or higher
+npm --version
+```
 
 ### Install Claude Code
 
@@ -226,11 +423,26 @@ This project was built with [Claude Code](https://claude.ai/code) and is designe
 npm install -g @anthropic/claude-code
 ```
 
-Then launch it from the project root:
+### Launch it in this project
 
 ```bash
 cd link-opportunities
 claude
+```
+
+Claude Code reads all the project files and understands the full codebase. Just describe what you want to change in plain English — you don't need to know which file to edit.
+
+### Example prompts to get started
+
+Just type these (or anything like them) after launching `claude`:
+
+```
+"Only show suggestions with a match score above 72%"
+"Add a button to each card that marks it as 'already linked' and hides it"
+"Make the sidebar wider on large screens"
+"Add a /export endpoint that returns all index data as CSV"
+"Change the orange color to blue throughout the sidebar"
+"Explain how the scoring algorithm works"
 ```
 
 ### Ideas for customization (just describe them to Claude Code)
