@@ -312,4 +312,4 @@ MIT — use it, fork it, ship it.
 
 ---
 
-*Built by [Orange Labs](https://orangelabs.com) · Powered by [Google Gemini](https://ai.google.dev) · Extended with [Claude Code](https://claude.ai/code)*
+*Built by [Orange Labs](https://orangelabs.co) · Powered by [Google Gemini](https://ai.google.dev) · Extended with [Claude Code](https://claude.ai/code)*
